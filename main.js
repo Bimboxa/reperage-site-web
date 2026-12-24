@@ -6,24 +6,15 @@
 // URL of the application. Leave empty to keep the buttons on the page.
 const APP_URL = "https://app.reperage.pro";
 
-// Two palettes: the printed sheet stays on white paper, the app views are dark.
+// Annotations are drawn like highlighter strokes on a paper plan.
 const PAPER = {
   ink: "#17161b",
-  orange: "#e8622c",
-  teal: "#1f8a84",
-  accent: "#4b3a9a",
+  orange: "#ffa032",
+  teal: "#48e080",
+  accent: "#ff69aa",
   grey: "#a3a1ab",
   markerText: "#fff",
-  zoneFill: 0.16,
-};
-const DARK = {
-  ink: "#eceaf9",
-  orange: "#ff7d4a",
-  teal: "#2fd6c1",
-  accent: "#a99bff",
-  grey: "#7d7b94",
-  markerText: "#0b0b14",
-  zoneFill: 0.2,
+  zoneFill: 0.5,
 };
 const INK = PAPER.ink;
 const ORANGE = PAPER.orange;
@@ -140,9 +131,9 @@ function planMarkup({ animated = false, mono = false, theme: T = PAPER } = {}) {
   if (!mono) {
     const zones = ZONES.map(
       (z, i) =>
-        `<polygon${cls("a-fade", 0.3 + i * 0.4)} points="${poly(z.pts)}" fill="${T[z.color]}" fill-opacity="${T.zoneFill}" stroke="${T[z.color]}" stroke-width="2"/>`,
+        `<polygon${cls("a-fade", 0.3 + i * 0.4)} points="${poly(z.pts)}" fill="${T[z.color]}" fill-opacity="${T.zoneFill}"/>`,
     ).join("");
-    const crack = `<polyline${cls("a-draw", 1.1)} pathLength="1" points="${poly(CRACK)}" fill="none" stroke="${T.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const crack = `<polyline${cls("a-draw", 1.1)} pathLength="1" points="${poly(CRACK)}" fill="none" stroke="${T.accent}" stroke-opacity=".8" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round"/>`;
     const markers = MARKERS.map(
       ([x, y], i) =>
         `<g${cls("a-pop", 1.9 + i * 0.12)}><circle cx="${px(x)}" cy="${px(y)}" r="12" fill="${T.ink}"/><text x="${px(x)}" y="${px(y) + 4.4}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${T.markerText}">${i + 1}</text></g>`,
@@ -187,16 +178,16 @@ function planDressing(T = PAPER) {
 
 function planSvg() {
   return `<svg viewBox="-56 -58 800 566" role="img" aria-label="Plan de repérage annoté : zones, fissure et carottages">
-    ${planDressing(DARK)}${planMarkup({ animated: true, theme: DARK })}
+    ${planDressing()}${planMarkup({ animated: true })}
   </svg>`;
 }
 
 // A3 landscape sheet with legend and title block.
 function sheetSvg() {
   const legendRows = [
-    [`<rect width="16" height="16" rx="2" fill="${ORANGE}" fill-opacity=".2" stroke="${ORANGE}" stroke-width="1.5"/>`, "Étanchéité à reprendre", "32,9 m²"],
-    [`<rect width="16" height="16" rx="2" fill="${TEAL}" fill-opacity=".2" stroke="${TEAL}" stroke-width="1.5"/>`, "Revêtement à déposer", "38,7 m²"],
-    [`<path d="M0 8h16" stroke="${ACCENT}" stroke-width="3" stroke-linecap="round"/>`, "Fissure à traiter", "10,5 ml"],
+    [`<rect width="16" height="16" rx="2" fill="${ORANGE}" fill-opacity=".6"/>`, "Étanchéité à reprendre", "32,9 m²"],
+    [`<rect width="16" height="16" rx="2" fill="${TEAL}" fill-opacity=".6"/>`, "Revêtement à déposer", "38,7 m²"],
+    [`<path d="M0 8h16" stroke="${ACCENT}" stroke-opacity=".8" stroke-width="7"/>`, "Fissure à traiter", "10,5 ml"],
     [`<circle cx="8" cy="8" r="7.5" fill="${INK}"/>`, "Carottage", "4 u"],
   ]
     .map(
@@ -393,24 +384,18 @@ function render3d(canvas, time, age) {
     [-m, 11 + m],
   ];
   ctx.save();
-  ctx.shadowColor = "rgba(110,84,255,.55)";
-  ctx.shadowBlur = 70 * dpr;
-  ctx.shadowOffsetY = 14 * dpr;
-  fillPoly(ctx, slab.map(([x, y]) => P.point(x, y, 0)), "#15152a");
+  ctx.shadowColor = "rgba(23,22,27,.18)";
+  ctx.shadowBlur = 40 * dpr;
+  ctx.shadowOffsetY = 18 * dpr;
+  fillPoly(ctx, slab.map(([x, y]) => P.point(x, y, 0)), "#f6f5ef");
   ctx.restore();
-  ctx.lineWidth = 1 * dpr;
-  ctx.strokeStyle = "rgba(169,155,255,.55)";
-  ctx.stroke();
 
   // annotations lying on the floor
   for (const z of ZONES) {
     const pts = z.pts.map(([x, y]) => P.point(x, y, 0));
-    ctx.globalAlpha = 0.22;
-    fillPoly(ctx, pts, DARK[z.color]);
+    ctx.globalAlpha = 0.5;
+    fillPoly(ctx, pts, PAPER[z.color]);
     ctx.globalAlpha = 1;
-    ctx.lineWidth = 1.6 * dpr;
-    ctx.strokeStyle = DARK[z.color];
-    ctx.stroke();
   }
   ctx.beginPath();
   CRACK.forEach(([x, y], i) => {
@@ -418,11 +403,13 @@ function render3d(canvas, time, age) {
     if (i) ctx.lineTo(p[0], p[1]);
     else ctx.moveTo(p[0], p[1]);
   });
-  ctx.lineWidth = 2.4 * dpr;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = DARK.accent;
+  ctx.lineWidth = 0.22 * scale;
+  ctx.lineCap = "butt";
+  ctx.globalAlpha = 0.8;
+  ctx.strokeStyle = ACCENT;
   ctx.stroke();
-  ctx.fillStyle = DARK.ink;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = INK;
   for (const [x, y] of MARKERS) {
     const p = P.point(x, y, 0);
     ctx.beginPath();
@@ -442,17 +429,17 @@ function render3d(canvas, time, age) {
       if (facing <= 0) continue;
       const j = (i + 1) % 4;
       const side = nx * P.c - ny * P.s; // left / right, for shading
-      const v = Math.round(74 + 20 * side + 12 * facing);
+      const v = Math.round(206 + 16 * side + 10 * facing);
       faces.push({
         d: (base[i][2] + base[j][2] + top[i][2] + top[j][2]) / 4,
         pts: [base[i], base[j], top[j], top[i]],
-        fill: `rgb(${v},${v + 2},${v + 46})`,
+        fill: `rgb(${v},${v - 1},${v - 6})`,
       });
     }
     faces.push({
       d: (top[0][2] + top[1][2] + top[2][2] + top[3][2]) / 4 + 0.01,
       pts: top,
-      fill: "#cfc8ff",
+      fill: "#ffffff",
     });
   }
   faces.sort((a, b) => a.d - b.d);
@@ -475,9 +462,9 @@ function mulberry32(seed) {
 const RAMP_STEPS = 28;
 const RAMP = (() => {
   const stops = [
-    [91, 75, 214],
-    [63, 184, 173],
-    [243, 192, 107],
+    [40, 38, 52],
+    [226, 60, 140],
+    [245, 140, 20],
   ];
   return Array.from({ length: RAMP_STEPS }, (_, i) => {
     const t = (i / (RAMP_STEPS - 1)) * 2;
