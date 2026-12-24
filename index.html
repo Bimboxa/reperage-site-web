@@ -225,23 +225,21 @@
           </p>
         </div>
 
-        <div class="plugins">
-          <div class="prompt">
-            <div class="prompt__bar">
-              <span>Prompt à copier dans votre IA</span>
-              <button class="prompt__copy" type="button" data-copy-prompt>Copier</button>
-            </div>
-            <pre class="prompt__text" data-prompt>Crée un plugin pour Reperage, l'application web de plans de repérage.
+        <div class="prompt-cta">
+          <button class="btn btn--ink" type="button" data-copy-prompt>Copier le prompt</button>
+          <span class="prompt-cta__hint" data-copy-hint>À coller dans votre IA, avec vos règles métier.</span>
+        </div>
+        <pre hidden data-prompt>Crée un plugin pour Reperage, l'application web de plans de repérage.
 
 Un plugin est une page web autonome (HTML + JavaScript, sans étape de build), hébergée en https et affichée par Reperage à côté du plan. Elle dialogue avec Reperage grâce au SDK de plugins, dont je te joins la documentation : lis-la avant de commencer.
 
-Mon métier : <mark>[décrivez votre métier]</mark>
+Mon métier : [décrivez votre métier]
 
-Ce que je dessine sur le plan : <mark>[zones, linéaires ou points, et les informations saisies sur chacun]</mark>
+Ce que je dessine sur le plan : [zones, linéaires ou points, et les informations saisies sur chacun]
 
-Ce que le plugin doit calculer : <mark>[vos règles métier, formules, seuils et unités]</mark>
+Ce que le plugin doit calculer : [vos règles métier, formules, seuils et unités]
 
-Ce qu'il doit afficher : <mark>[résultats par élément, alertes, totaux]</mark>
+Ce qu'il doit afficher : [résultats par élément, alertes, totaux]
 
 Contraintes :
 - Crée mes modèles d'annotation et leurs champs de saisie.
@@ -251,26 +249,24 @@ Contraintes :
 - Fournis aussi le manifeste d'installation du plugin (identifiant, nom, adresse, autorisations, version).
 
 Donne-moi tous les fichiers, prêts à héberger.</pre>
-          </div>
 
-          <ol class="steps steps--stack">
-            <li>
-              <span class="steps__n">01</span>
-              <h3>Décrivez</h3>
-              <p>Copiez le prompt, remplacez les passages surlignés par vos règles métier, et donnez-le à votre IA avec la documentation du SDK.</p>
-            </li>
-            <li>
-              <span class="steps__n">02</span>
-              <h3>Hébergez</h3>
-              <p>L'IA vous rend une simple page web et son manifeste. Déposez-les sur n'importe quel hébergement https.</p>
-            </li>
-            <li>
-              <span class="steps__n">03</span>
-              <h3>Installez</h3>
-              <p>Dans Reperage, ouvrez Configuration, puis Plugins, importez le manifeste et validez les autorisations.</p>
-            </li>
-          </ol>
-        </div>
+        <ol class="steps">
+          <li>
+            <span class="steps__n">01</span>
+            <h3>Décrivez</h3>
+            <p>Copiez le prompt, remplacez les passages entre crochets par vos règles métier, et donnez-le à votre IA avec la documentation du SDK.</p>
+          </li>
+          <li>
+            <span class="steps__n">02</span>
+            <h3>Hébergez</h3>
+            <p>L'IA vous rend une simple page web et son manifeste. Déposez-les sur n'importe quel hébergement https.</p>
+          </li>
+          <li>
+            <span class="steps__n">03</span>
+            <h3>Installez</h3>
+            <p>Dans Reperage, ouvrez Configuration, puis Plugins, importez le manifeste et validez les autorisations.</p>
+          </li>
+        </ol>
       </section>
 
       <!-- ───────────── Méthode ───────────── -->

@@ -672,22 +672,22 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         await navigator.clipboard.writeText(text);
       } catch {
-        const range = document.createRange();
-        range.selectNodeContents(promptEl);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.append(ta);
+        ta.select();
         document.execCommand("copy");
-        sel.removeAllRanges();
+        ta.remove();
       }
-      copyBtn.textContent = "Copié";
-      setTimeout(() => (copyBtn.textContent = "Copier"), 1800);
+      copyBtn.textContent = "Prompt copié";
+      setTimeout(() => (copyBtn.textContent = "Copier le prompt"), 1800);
     });
   }
 
   // reveal on scroll
   const revealables = document.querySelectorAll(
-    ".section__head, .compare__item, .features, .prompt, .steps li, .facts, .cta",
+    ".section__head, .compare__item, .features, .prompt-cta, .steps li, .facts, .cta",
   );
   if (reduceMotion || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(
