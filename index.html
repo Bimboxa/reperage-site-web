@@ -26,6 +26,7 @@
         <nav class="nav__links" aria-label="Navigation principale">
           <a href="#avant-apres">Avant / Après</a>
           <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#plugins">Plugins</a>
           <a href="#methode">Méthode</a>
         </nav>
         <a class="btn btn--ink btn--sm" data-app-link href="https://app.reperage.pro" aria-label="Essayer Reperage">Essayer<span class="btn__more">&nbsp;Reperage</span></a>
@@ -213,6 +214,65 @@
         </div>
       </section>
 
+      <!-- ───────────── Plugins ───────────── -->
+      <section class="section wrap" id="plugins">
+        <div class="section__head">
+          <p class="eyebrow">Plugins</p>
+          <h2>Votre expertise métier. <span class="soft">Développée par l'IA.</span></h2>
+          <p class="section__lede">
+            Ajoutez simplement votre expertise métier avec des plugins développés par l'IA. Vous
+            décrivez vos règles, l'IA écrit le plugin, Reperage l'affiche à côté de vos plans.
+          </p>
+        </div>
+
+        <div class="plugins">
+          <div class="prompt">
+            <div class="prompt__bar">
+              <span>Prompt à copier dans votre IA</span>
+              <button class="prompt__copy" type="button" data-copy-prompt>Copier</button>
+            </div>
+            <pre class="prompt__text" data-prompt>Crée un plugin pour Reperage, l'application web de plans de repérage.
+
+Un plugin est une page web autonome (HTML + JavaScript, sans étape de build), hébergée en https et affichée par Reperage à côté du plan. Elle dialogue avec Reperage grâce au SDK de plugins, dont je te joins la documentation : lis-la avant de commencer.
+
+Mon métier : <mark>[décrivez votre métier]</mark>
+
+Ce que je dessine sur le plan : <mark>[zones, linéaires ou points, et les informations saisies sur chacun]</mark>
+
+Ce que le plugin doit calculer : <mark>[vos règles métier, formules, seuils et unités]</mark>
+
+Ce qu'il doit afficher : <mark>[résultats par élément, alertes, totaux]</mark>
+
+Contraintes :
+- Crée mes modèles d'annotation et leurs champs de saisie.
+- Lis les tracés du plan et écris les résultats sur chaque annotation, avec un statut (conforme, à vérifier, non conforme).
+- Prévois un mode autonome si la page est ouverte hors de Reperage.
+- Ne demande que les autorisations nécessaires.
+- Fournis aussi le manifeste d'installation du plugin (identifiant, nom, adresse, autorisations, version).
+
+Donne-moi tous les fichiers, prêts à héberger.</pre>
+          </div>
+
+          <ol class="steps steps--stack">
+            <li>
+              <span class="steps__n">01</span>
+              <h3>Décrivez</h3>
+              <p>Copiez le prompt, remplacez les passages surlignés par vos règles métier, et donnez-le à votre IA avec la documentation du SDK.</p>
+            </li>
+            <li>
+              <span class="steps__n">02</span>
+              <h3>Hébergez</h3>
+              <p>L'IA vous rend une simple page web et son manifeste. Déposez-les sur n'importe quel hébergement https.</p>
+            </li>
+            <li>
+              <span class="steps__n">03</span>
+              <h3>Installez</h3>
+              <p>Dans Reperage, ouvrez Configuration, puis Plugins, importez le manifeste et validez les autorisations.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <!-- ───────────── Méthode ───────────── -->
       <section class="section wrap" id="methode">
         <div class="section__head">
@@ -259,7 +319,6 @@
         <img src="assets/logo.png" width="22" height="22" alt="" />
         <span>Reperage</span>
       </a>
-      <p>© 2026 Bimboxa</p>
     </footer>
 
     <script src="main.js" defer></script>

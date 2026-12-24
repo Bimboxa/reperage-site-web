@@ -663,9 +663,31 @@ document.addEventListener("DOMContentLoaded", () => {
   tabsEl.addEventListener("click", () => (tabsEl.dataset.touched = "1"));
   window.addEventListener("resize", kick);
 
+  // copy the plugin prompt
+  const copyBtn = document.querySelector("[data-copy-prompt]");
+  const promptEl = document.querySelector("[data-prompt]");
+  if (copyBtn && promptEl) {
+    copyBtn.addEventListener("click", async () => {
+      const text = promptEl.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(promptEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand("copy");
+        sel.removeAllRanges();
+      }
+      copyBtn.textContent = "Copié";
+      setTimeout(() => (copyBtn.textContent = "Copier"), 1800);
+    });
+  }
+
   // reveal on scroll
   const revealables = document.querySelectorAll(
-    ".section__head, .compare__item, .features, .steps li, .facts, .cta",
+    ".section__head, .compare__item, .features, .prompt, .steps li, .facts, .cta",
   );
   if (reduceMotion || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(
