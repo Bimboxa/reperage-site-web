@@ -4,7 +4,7 @@
  */
 
 // URL of the application. Leave empty to keep the buttons on the page.
-const APP_URL = "";
+const APP_URL = "https://app.reperage.pro";
 
 const INK = "#17161b";
 const ORANGE = "#e8622c";
