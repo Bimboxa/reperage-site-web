@@ -6,11 +6,30 @@
 // URL of the application. Leave empty to keep the buttons on the page.
 const APP_URL = "https://app.reperage.pro";
 
-const INK = "#17161b";
-const ORANGE = "#e8622c";
-const TEAL = "#1f8a84";
-const ACCENT = "#4b3a9a";
-const GREY = "#a3a1ab";
+// Two palettes: the printed sheet stays on white paper, the app views are dark.
+const PAPER = {
+  ink: "#17161b",
+  orange: "#e8622c",
+  teal: "#1f8a84",
+  accent: "#4b3a9a",
+  grey: "#a3a1ab",
+  markerText: "#fff",
+  zoneFill: 0.16,
+};
+const DARK = {
+  ink: "#eceaf9",
+  orange: "#ff7d4a",
+  teal: "#2fd6c1",
+  accent: "#a99bff",
+  grey: "#7d7b94",
+  markerText: "#0b0b14",
+  zoneFill: 0.2,
+};
+const INK = PAPER.ink;
+const ORANGE = PAPER.orange;
+const TEAL = PAPER.teal;
+const ACCENT = PAPER.accent;
+const GREY = PAPER.grey;
 
 /* ───────────── Plan data (metres) ───────────── */
 const PLAN = { w: 18, h: 11, wallT: 0.25, wallH: 2.6 };
@@ -53,7 +72,7 @@ const FLOOR = [
 
 const ZONES = [
   {
-    color: ORANGE,
+    color: "orange",
     pts: [
       [0.13, 0.13],
       [5.87, 0.13],
@@ -62,7 +81,7 @@ const ZONES = [
     ],
   },
   {
-    color: TEAL,
+    color: "teal",
     pts: [
       [12.13, 0.13],
       [17.87, 0.13],
@@ -99,8 +118,8 @@ const S = 40; // px per metre
 const px = (m) => +(m * S).toFixed(1);
 const poly = (pts) => pts.map(([x, y]) => `${px(x)},${px(y)}`).join(" ");
 
-function planMarkup({ animated = false, mono = false } = {}) {
-  const wallColor = mono ? "#8f8d96" : INK;
+function planMarkup({ animated = false, mono = false, theme: T = PAPER } = {}) {
+  const wallColor = mono ? "#8f8d96" : T.ink;
   const cls = (name, delay) => (animated ? ` class="${name}" style="--d:${delay}s"` : "");
 
   const walls = WALLS.map(
@@ -121,19 +140,19 @@ function planMarkup({ animated = false, mono = false } = {}) {
   if (!mono) {
     const zones = ZONES.map(
       (z, i) =>
-        `<polygon${cls("a-fade", 0.3 + i * 0.4)} points="${poly(z.pts)}" fill="${z.color}" fill-opacity=".16" stroke="${z.color}" stroke-width="2"/>`,
+        `<polygon${cls("a-fade", 0.3 + i * 0.4)} points="${poly(z.pts)}" fill="${T[z.color]}" fill-opacity="${T.zoneFill}" stroke="${T[z.color]}" stroke-width="2"/>`,
     ).join("");
-    const crack = `<polyline${cls("a-draw", 1.1)} pathLength="1" points="${poly(CRACK)}" fill="none" stroke="${ACCENT}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const crack = `<polyline${cls("a-draw", 1.1)} pathLength="1" points="${poly(CRACK)}" fill="none" stroke="${T.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     const markers = MARKERS.map(
       ([x, y], i) =>
-        `<g${cls("a-pop", 1.9 + i * 0.12)}><circle cx="${px(x)}" cy="${px(y)}" r="12" fill="${INK}"/><text x="${px(x)}" y="${px(y) + 4.4}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">${i + 1}</text></g>`,
+        `<g${cls("a-pop", 1.9 + i * 0.12)}><circle cx="${px(x)}" cy="${px(y)}" r="12" fill="${T.ink}"/><text x="${px(x)}" y="${px(y) + 4.4}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${T.markerText}">${i + 1}</text></g>`,
     ).join("");
     annotations = zones + crack + markers;
   }
 
   return `
     <g font-family="'DM Sans', sans-serif">
-      <g fill="${GREY}" font-size="12">${rooms}</g>
+      <g fill="${T.grey}" font-size="12">${rooms}</g>
       ${annotations ? annotations.replace(/^/, "") : ""}
       <g fill="none" stroke="${wallColor}" stroke-width="1" opacity=".55">${doors}</g>
       <g stroke="${wallColor}" stroke-width="${px(PLAN.wallT)}" stroke-linecap="square">${walls}</g>
@@ -141,7 +160,8 @@ function planMarkup({ animated = false, mono = false } = {}) {
 }
 
 // Dimension lines + scale bar, drawn around the plan.
-function planDressing() {
+function planDressing(T = PAPER) {
+  const GREY = T.grey;
   const W = px(PLAN.w);
   const H = px(PLAN.h);
   const tick = (x, y, v) =>
@@ -167,7 +187,7 @@ function planDressing() {
 
 function planSvg() {
   return `<svg viewBox="-56 -58 800 566" role="img" aria-label="Plan de repérage annoté : zones, fissure et carottages">
-    ${planDressing()}${planMarkup({ animated: true })}
+    ${planDressing(DARK)}${planMarkup({ animated: true, theme: DARK })}
   </svg>`;
 }
 
@@ -373,20 +393,23 @@ function render3d(canvas, time, age) {
     [-m, 11 + m],
   ];
   ctx.save();
-  ctx.shadowColor = "rgba(23,22,27,.16)";
-  ctx.shadowBlur = 40 * dpr;
-  ctx.shadowOffsetY = 18 * dpr;
-  fillPoly(ctx, slab.map(([x, y]) => P.point(x, y, 0)), "#f4f3ee");
+  ctx.shadowColor = "rgba(110,84,255,.55)";
+  ctx.shadowBlur = 70 * dpr;
+  ctx.shadowOffsetY = 14 * dpr;
+  fillPoly(ctx, slab.map(([x, y]) => P.point(x, y, 0)), "#15152a");
   ctx.restore();
+  ctx.lineWidth = 1 * dpr;
+  ctx.strokeStyle = "rgba(169,155,255,.55)";
+  ctx.stroke();
 
   // annotations lying on the floor
   for (const z of ZONES) {
     const pts = z.pts.map(([x, y]) => P.point(x, y, 0));
     ctx.globalAlpha = 0.22;
-    fillPoly(ctx, pts, z.color);
+    fillPoly(ctx, pts, DARK[z.color]);
     ctx.globalAlpha = 1;
     ctx.lineWidth = 1.6 * dpr;
-    ctx.strokeStyle = z.color;
+    ctx.strokeStyle = DARK[z.color];
     ctx.stroke();
   }
   ctx.beginPath();
@@ -397,9 +420,9 @@ function render3d(canvas, time, age) {
   });
   ctx.lineWidth = 2.4 * dpr;
   ctx.lineCap = "round";
-  ctx.strokeStyle = ACCENT;
+  ctx.strokeStyle = DARK.accent;
   ctx.stroke();
-  ctx.fillStyle = INK;
+  ctx.fillStyle = DARK.ink;
   for (const [x, y] of MARKERS) {
     const p = P.point(x, y, 0);
     ctx.beginPath();
@@ -419,17 +442,17 @@ function render3d(canvas, time, age) {
       if (facing <= 0) continue;
       const j = (i + 1) % 4;
       const side = nx * P.c - ny * P.s; // left / right, for shading
-      const v = Math.round(206 + 16 * side + 10 * facing);
+      const v = Math.round(74 + 20 * side + 12 * facing);
       faces.push({
         d: (base[i][2] + base[j][2] + top[i][2] + top[j][2]) / 4,
         pts: [base[i], base[j], top[j], top[i]],
-        fill: `rgb(${v},${v - 1},${v - 6})`,
+        fill: `rgb(${v},${v + 2},${v + 46})`,
       });
     }
     faces.push({
       d: (top[0][2] + top[1][2] + top[2][2] + top[3][2]) / 4 + 0.01,
       pts: top,
-      fill: "#ffffff",
+      fill: "#cfc8ff",
     });
   }
   faces.sort((a, b) => a.d - b.d);
@@ -684,6 +707,15 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => (copyBtn.textContent = "Copier le prompt"), 1800);
     });
   }
+
+  // pointer spotlight on feature cards
+  document.querySelectorAll(".feature").forEach((el) =>
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }),
+  );
 
   // reveal on scroll
   const revealables = document.querySelectorAll(
