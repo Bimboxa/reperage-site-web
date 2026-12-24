@@ -116,6 +116,8 @@ canvas {
   font-size: 16px;
   font-weight: 500;
   border: 1px solid transparent;
+  white-space: nowrap;
+  flex: none;
   transition:
     background-color 0.2s,
     border-color 0.2s,
@@ -817,6 +819,38 @@ canvas {
   .features,
   .steps {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav__inner {
+    height: 56px;
+    gap: 12px;
+  }
+  .btn__more {
+    display: none;
+  }
+  .hero__cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    max-width: 340px;
+    margin-inline: auto;
+  }
+  .hero__cta .btn {
+    height: 52px;
+  }
+  .cta {
+    padding-inline: 20px;
+    border-radius: 20px;
+  }
+  .cta .btn {
+    width: 100%;
+    max-width: 340px;
+  }
+  .facts li {
+    padding: 7px 13px;
+    font-size: 13.5px;
   }
 }
 

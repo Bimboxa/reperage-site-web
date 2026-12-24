@@ -1,4 +1,4 @@
-/* Reperage.pro — site vitrine
+/* Reperage — site vitrine
  * Everything in the demo is drawn from one small floor plan (metres):
  * the 2D plan, the title-block sheet, the extruded model and the point cloud.
  */
