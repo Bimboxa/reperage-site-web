@@ -290,8 +290,7 @@ canvas {
   letter-spacing: -0.02em;
 }
 .brand__mark {
-  /* the wordmark's box includes the accent above the letters */
-  margin-top: -6px;
+  height: auto;
 }
 .nav__links {
   display: flex;
