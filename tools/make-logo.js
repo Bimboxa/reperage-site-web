@@ -113,8 +113,9 @@ const VARIANTS = {
     symbol: "#a09ea9", hatch: [0.24, 0.045, "#a9a7b2"], hatched: (tone) => tone === "far", fade: true,
   },
 };
-// 4. the same, with the second E and R mirrored: REPER is a palindrome, and now looks like one
-VARIANTS["fondu-miroir"] = { ...VARIANTS.fondu, mirror: [3, 4] };
+// the same with the accent on the second E, and with that E and the R after it mirrored
+VARIANTS["fondu-accent"] = { ...VARIANTS.fondu, accent: true };
+VARIANTS["fondu-miroir"] = { ...VARIANTS.fondu, accent: true, mirror: [3, 4] };
 const flip = (s) => [W - s[0], s[1], W - s[2], s[3], s[4], s[5], s[6]];
 
 function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
@@ -138,7 +139,7 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
       add(shape(s, i), at(i), s[6] === "b" ? "concrete" : "partition");
       fills.push([shape(s, i), at(i), color]);
     }
-    if (ch === "É") fills.push([shape(ACCENT, i), at(i), color]);
+    if (ch === "É" && v.accent) fills.push([shape(ACCENT, i), at(i), color]);
   });
   // The rest of the plan. The two long walls carry on past the word, and walls keep
   // going into the rooms above and below: the drawing is a crop of a larger building.
@@ -163,7 +164,7 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
     // above
     up(b, at(0)), up(p, at(1) + 2), up(b, at(2)), up(b, stemX(4)), up(p, at(5) + 2), up(p, at(6) + 2), up(b, at(7)),
     p(at(2), yUp, stemX(4), yUp, "j", "j"),
-    p(diag(ax1, ay1, ax2, ay2, 0), 0, diag(ax1, ay1, ax2, ay2, yUp), yUp, "j", "j"),
+    ...(v.accent ? [p(diag(ax1, ay1, ax2, ay2, 0), 0, diag(ax1, ay1, ax2, ay2, yUp), yUp, "j", "j")] : [up(p, at(3) + 2.6)]),
     p(at(7), -1.6, x1, -1.6, "j", "o"),
     // below: stems and the slanted walls carry on
     down(b, at(1)), down(b, stemX(3)), down(b, at(6)), down(p, at(7) + 2), down(p, at(2) + 4),
