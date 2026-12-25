@@ -559,6 +559,270 @@ function renderCloud(canvas, time, age) {
   ctx.globalAlpha = 1;
 }
 
+/* ───────────── Paper → 2D → 3D → quantities ───────────── */
+// A real site plan, highlighted by hand, traced once: each vertex is known both in the
+// photo (pixels) and on the clean plan (metres), so the drawing can slide from one to the other.
+const MORPH = {
+  img: "assets/plan-surligne.jpg",
+  w: 980,
+  h: 780,
+  centre: [21, 13],
+  // [photoX, photoY, planX, planY]
+  v: {
+    l1: [0, 130, 0, 3], l2: [123, 166, 6, 3], l3: [142, 395, 6, 14], l4: [150, 610, 6, 24], l5: [0, 560, 0, 24],
+    b2: [277, 197, 14, 3], b3: [337, 568, 14, 24], b4: [220, 565, 9, 24], b5: [190, 420, 9, 14],
+    p2: [437, 207, 22, 3], p3: [470, 610, 22, 24],
+    g2: [505, 220, 26, 3], g3: [525, 380, 26, 13], g4: [600, 382, 31, 13], g5: [605, 665, 31, 27],
+    c1: [498, 30, 26, -4], c2: [590, 34, 31, -4],
+    q2: [790, 17, 40, -4], q3: [838, 65, 42, -2], q4: [815, 452, 42, 17], q5: [600, 435, 31, 17],
+    o3: [797, 722, 42, 30], o4: [745, 732, 39, 30],
+  },
+  zones: [
+    { c: "pink", v: ["l1", "l2", "l3", "l4", "l5"] },
+    { c: "yellow", v: ["l3", "b5", "b4", "l4"], l: [7.5, 19] },
+    { c: "blue", v: ["l2", "b2", "b3", "b4", "b5", "l3"], l: [10.5, 8] },
+    { c: "pink", v: ["b2", "p2", "p3", "b3"] },
+    { c: "green", v: ["p2", "g2", "g3", "g4", "q5", "g5", "p3"], l: [26.5, 18] },
+    { c: null, v: ["g2", "c1", "c2", "g4", "g3"] }, // stair core, not counted
+    { c: "pink", v: ["c2", "q2", "q3", "q4", "q5", "g4"] },
+    { c: "orange", v: ["q5", "q4", "o3", "o4", "g5"] },
+  ],
+  colors: { pink: "#ff69aa", blue: "#5cc8ff", green: "#48e080", orange: "#ffa032", yellow: "#ffe71a" },
+  dates: { pink: "19/02", blue: "27/02", green: "22/02", orange: "18/02", yellow: "06/03" },
+  // seconds: when each step starts, then the fade back to the photo and the end of the loop
+  steps: [0, 2.6, 7.2, 11.6],
+  out: 16.6,
+  end: 17.4,
+  captions: ["Photo de chantier", "Plan 2D à l'échelle", "Modèle 3D", "Quantités"],
+};
+
+// surface of each colour, from the plan coordinates (shoelace)
+const MORPH_AREAS = (() => {
+  const areas = {};
+  for (const z of MORPH.zones) {
+    if (!z.c) continue;
+    let a = 0;
+    z.v.forEach((k, i) => {
+      const p = MORPH.v[k];
+      const q = MORPH.v[z.v[(i + 1) % z.v.length]];
+      a += p[2] * q[3] - q[2] * p[3];
+    });
+    areas[z.c] = (areas[z.c] || 0) + Math.abs(a) / 2;
+  }
+  return areas;
+})();
+
+// walls on every zone edge (shared edges once), cut into short boxes for the painter's sort
+const MORPH_BOXES = (() => {
+  const seen = new Set();
+  const boxes = [];
+  const h = 0.16;
+  for (const z of MORPH.zones) {
+    z.v.forEach((k, i) => {
+      const k2 = z.v[(i + 1) % z.v.length];
+      const id = [k, k2].sort().join("-");
+      if (seen.has(id)) return;
+      seen.add(id);
+      const [, , x1, y1] = MORPH.v[k];
+      const [, , x2, y2] = MORPH.v[k2];
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      const ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
+      const n = Math.ceil(len / 1.4);
+      for (let j = 0; j < n; j++) {
+        const a = (len * j) / n, b = (len * (j + 1)) / n;
+        const ax = x1 + ux * a, ay = y1 + uy * a, bx = x1 + ux * b, by = y1 + uy * b;
+        boxes.push({
+          q: [[ax + nx * h, ay + ny * h], [bx + nx * h, by + ny * h], [bx - nx * h, by - ny * h], [ax - nx * h, ay - ny * h]],
+          n: [[nx, ny], [ux, uy], [-nx, -ny], [-ux, -uy]],
+        });
+      }
+    });
+  }
+  return boxes;
+})();
+
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+const easeInOut = (t) => ((t = clamp01(t)) < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function renderMorph(canvas, img, t) {
+  const { w, h, dpr } = fitCanvas(canvas);
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  const S = MORPH.steps;
+
+  // where we are in the story
+  const zoneIn = clamp01((t - S[1]) / 0.7);
+  const morph = easeInOut((t - S[1] - 0.6) / 1.8);
+  const k3 = easeInOut((t - S[2]) / 2);
+  const q = easeInOut((t - S[3]) / 0.9);
+  const out = clamp01((t - MORPH.out) / (MORPH.end - MORPH.out));
+  const photoA = Math.max(1 - clamp01((t - S[1] - 0.6) / 1.4), out);
+  const vecA = 1 - out;
+
+  // the photo, fitted in the stage
+  const narrow = w / h < 1.1;
+  const fit = Math.min((w * 0.96) / MORPH.w, (h * (narrow ? 0.62 : 0.94)) / MORPH.h);
+  const pw = MORPH.w * fit, ph = MORPH.h * fit;
+  const rx = (w - pw) / 2, ry = narrow ? h * 0.03 : (h - ph) / 2;
+  if (photoA > 0 && img.complete && img.naturalWidth) {
+    ctx.globalAlpha = photoA;
+    ctx.drawImage(img, rx, ry, pw, ph);
+    ctx.globalAlpha = 1;
+  }
+  if (zoneIn <= 0 || vecA <= 0) return;
+
+  // the clean plan: seen from above, then tilted and turned
+  const theta = lerp(0, -0.5, k3) + (k3 > 0 ? 0.12 * Math.sin((t - S[2]) * 0.45) * k3 : 0);
+  const elev = lerp(Math.PI / 2, 0.92, k3);
+  const scale = Math.min(pw / 44, ph / 36) * lerp(1, narrow ? 0.72 : 0.8, k3);
+  const cx = lerp(w / 2, narrow ? w / 2 : w * 0.38, q);
+  const cy = ry + ph / 2 + (narrow ? 0 : h * 0.03 * k3);
+  const c = Math.cos(theta), s = Math.sin(theta), se = Math.sin(elev), ce = Math.cos(elev);
+  const plan = (x, y, z) => {
+    const X = x - MORPH.centre[0], Y = y - MORPH.centre[1];
+    const xr = X * c - Y * s, yr = X * s + Y * c;
+    return [cx + xr * scale, cy + (yr * se - z * ce) * scale, yr * ce + z * se];
+  };
+  const at = (k) => {
+    const [px, py, x, y] = MORPH.v[k];
+    const p = plan(x, y, 0);
+    return [lerp(rx + px * fit, p[0], morph), lerp(ry + py * fit, p[1], morph)];
+  };
+
+  // zones: highlighter fills, then their outline
+  ctx.lineJoin = "round";
+  for (const z of MORPH.zones) {
+    const pts = z.v.map(at);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.closePath();
+    if (z.c) {
+      ctx.globalAlpha = zoneIn * vecA * lerp(0.42, 0.6, morph);
+      ctx.fillStyle = MORPH.colors[z.c];
+      ctx.fill();
+    } else if (morph > 0) {
+      ctx.globalAlpha = morph * vecA;
+      ctx.fillStyle = "#efeee8";
+      ctx.fill();
+    }
+    ctx.globalAlpha = zoneIn * vecA;
+    ctx.lineWidth = lerp(1.2, 2.2, morph) * dpr;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  }
+  // on the 2D plan, each zone carries its pour date
+  const labelA = morph * (1 - k3) * vecA;
+  if (labelA > 0.01) {
+    ctx.globalAlpha = labelA;
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `500 ${Math.round(Math.max(9 * dpr, scale * 1.05))}px "IBM Plex Mono", monospace`;
+    for (const z of MORPH.zones) {
+      if (!z.c) continue;
+      // label spot on the plan: given, or the middle of the zone's corners
+      const l = z.l || ["2", "3"].map((i) => z.v.reduce((a, k) => a + MORPH.v[k][i], 0) / z.v.length);
+      const p = plan(l[0], l[1], 0);
+      ctx.fillText(MORPH.dates[z.c], p[0], p[1]);
+    }
+  }
+  ctx.globalAlpha = vecA;
+
+  // walls rising out of the outlines
+  if (k3 > 0) {
+    const H = 3.2 * k3;
+    const faces = [];
+    for (const box of MORPH_BOXES) {
+      const base = box.q.map(([x, y]) => plan(x, y, 0));
+      const top = box.q.map(([x, y]) => plan(x, y, H));
+      for (let i = 0; i < 4; i++) {
+        const [nx, ny] = box.n[i];
+        const facing = nx * s + ny * c;
+        if (facing <= 0) continue;
+        const j = (i + 1) % 4;
+        const v = Math.round(204 + 18 * (nx * c - ny * s) + 10 * facing);
+        faces.push({ d: (base[i][2] + base[j][2] + top[i][2] + top[j][2]) / 4, pts: [base[i], base[j], top[j], top[i]], fill: `rgb(${v},${v - 1},${v - 6})` });
+      }
+      faces.push({ d: (top[0][2] + top[1][2] + top[2][2] + top[3][2]) / 4 + 0.01, pts: top, fill: "#ffffff" });
+    }
+    faces.sort((a, b) => a.d - b.d);
+    ctx.lineWidth = 0.8 * dpr;
+    for (const f of faces) fillPoly(ctx, f.pts, f.fill);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function setupMorph(reduceMotion) {
+  const root = document.querySelector("[data-morph]");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const card = root.querySelector("[data-morph-card]");
+  const meta = root.querySelector("[data-morph-meta]");
+  const steps = [...root.querySelectorAll("[data-step]")];
+  const values = [...root.querySelectorAll("[data-area]")];
+  const S = MORPH.steps;
+  const total = Object.values(MORPH_AREAS).reduce((a, b) => a + b, 0);
+  const img = new Image();
+  img.src = MORPH.img;
+
+  let t0 = performance.now();
+  let frozen = reduceMotion ? 15 : null; // a fixed time to show, when not playing
+  let visible = false;
+  let raf = 0;
+  let shown = -1;
+
+  function draw(now) {
+    raf = 0;
+    const t = frozen ?? ((now - t0) / 1000) % MORPH.end;
+    renderMorph(canvas, img, t);
+
+    let step = 0;
+    while (step < S.length - 1 && t >= S[step + 1]) step++;
+    if (step !== shown) {
+      shown = step;
+      steps.forEach((b, i) => {
+        b.classList.toggle("is-active", i === step);
+        b.setAttribute("aria-pressed", String(i === step));
+      });
+      meta.textContent = MORPH.captions[step];
+    }
+    const next = step < S.length - 1 ? S[step + 1] : MORPH.out;
+    steps[step].style.setProperty("--p", frozen === null ? clamp01((t - S[step]) / (next - S[step])) : 1);
+
+    // quantities count up as the card comes in
+    const on = t >= S[3] && t < MORPH.out;
+    card.classList.toggle("is-on", on);
+    const k = easeOut((t - S[3] - 0.2) / 1.3);
+    for (const el of values) {
+      const a = el.dataset.area === "total" ? total : MORPH_AREAS[el.dataset.area];
+      el.textContent = `${Math.round(a * k).toLocaleString("fr-FR")} m²`;
+    }
+    if (visible && frozen === null) raf = requestAnimationFrame(draw);
+  }
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(draw);
+  };
+
+  steps.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      if (reduceMotion) frozen = [1, 6, 10.5, 15][i];
+      else t0 = performance.now() - S[i] * 1000;
+      kick();
+    }),
+  );
+  img.addEventListener("load", kick);
+  window.addEventListener("resize", kick);
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) kick();
+    },
+    { threshold: 0.2 },
+  ).observe(root);
+  kick();
+}
+
 /* ───────────── Page wiring ───────────── */
 document.addEventListener("DOMContentLoaded", () => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -673,6 +937,8 @@ document.addEventListener("DOMContentLoaded", () => {
   tabsEl.addEventListener("click", () => (tabsEl.dataset.touched = "1"));
   window.addEventListener("resize", kick);
 
+  setupMorph(reduceMotion);
+
   // copy the plugin prompt
   const copyBtn = document.querySelector("[data-copy-prompt]");
   const promptEl = document.querySelector("[data-prompt]");
@@ -706,7 +972,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // reveal on scroll
   const revealables = document.querySelectorAll(
-    ".section__head, .compare__item, .features, .prompt-cta, .steps li, .facts, .cta",
+    ".section__head, .morph, .compare__item, .features, .prompt-cta, .steps li, .facts, .cta",
   );
   if (reduceMotion || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(

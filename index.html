@@ -9,19 +9,19 @@
       content="Reperage remplace PowerPoint et Paint pour vos plans de repérage : annotations à l'échelle, modèle 3D, nuage de points, cartouche et export PDF, DXF, Excel. Sans AutoCAD, sans installation."
     />
     <meta name="theme-color" content="#FAF9F3" />
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=7" />
-    <link rel="icon" type="image/png" href="assets/logo.png?v=7" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=7" />
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=9" />
+    <link rel="icon" type="image/png" href="assets/logo.png?v=9" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=9" />
     <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="styles.css?v=9" />
   </head>
 
   <body>
     <header class="nav">
       <div class="wrap nav__inner">
         <a class="brand" href="#top" aria-label="Reperage, accueil">
-          <img class="brand__mark" src="assets/wordmark-anim.svg?v=8" width="235" height="64" alt="Reperage" />
+          <img class="brand__mark" src="assets/wordmark-anim.svg?v=9" width="235" height="64" alt="Reperage" />
         </a>
         <nav class="nav__links" aria-label="Navigation principale">
           <a href="#avant-apres">Avant / Après</a>
@@ -71,7 +71,7 @@
 
         <div class="stage">
           <div class="stage__bar" aria-hidden="true">
-            <img src="assets/logo.svg?v=7" width="20" height="20" alt="" />
+            <img src="assets/logo.svg?v=9" width="20" height="20" alt="" />
             <span class="stage__title">Halle B · Rez-de-chaussée</span>
             <span class="stage__meta">1:100</span>
           </div>
@@ -133,6 +133,50 @@
         <div class="section__head">
           <p class="eyebrow">Avant / Après</p>
           <h2>Le même plan. <span class="soft">Pas le même livrable.</span></h2>
+        </div>
+
+        <div class="morph" data-morph>
+          <div class="stage">
+            <div class="stage__bar" aria-hidden="true">
+              <img src="assets/logo.svg?v=9" width="20" height="20" alt="" />
+              <span class="stage__title">Plancher haut · Suivi de coulage</span>
+              <span class="stage__meta" data-morph-meta>Photo de chantier</span>
+            </div>
+            <div class="stage__view morph__view">
+              <canvas data-canvas="morph" role="img" aria-label="Un plan surligné à la main sur chantier se transforme en plan 2D, puis en modèle 3D, puis en tableau de quantités"></canvas>
+              <aside class="card legend morph__card" data-morph-card>
+                <p class="card__title">Quantités</p>
+                <ul>
+                  <li><i class="sw sw--hl" style="--c: var(--hl-pink)"></i><span>Coulé le 19/02</span><b data-area="pink">0 m²</b></li>
+                  <li><i class="sw sw--hl" style="--c: var(--hl-blue)"></i><span>Coulé le 27/02</span><b data-area="blue">0 m²</b></li>
+                  <li><i class="sw sw--hl" style="--c: var(--hl-green)"></i><span>Coulé le 22/02</span><b data-area="green">0 m²</b></li>
+                  <li><i class="sw sw--hl" style="--c: var(--hl-orange)"></i><span>Coulé le 18/02</span><b data-area="orange">0 m²</b></li>
+                  <li><i class="sw sw--hl" style="--c: var(--hl-yellow)"></i><span>À couler le 06/03</span><b data-area="yellow">0 m²</b></li>
+                  <li class="morph__total"><span>Total plancher</span><b data-area="total">0 m²</b></li>
+                </ul>
+                <p class="card__foot">Calculées depuis le tracé</p>
+              </aside>
+            </div>
+          </div>
+
+          <div class="morph__steps" role="group" aria-label="Étapes de la transformation">
+            <button class="morph__step is-active" type="button" data-step aria-pressed="true">
+              <span class="morph__thumb morph__thumb--photo"></span>
+              <span class="morph__label"><small>01</small>Plan surligné</span>
+            </button>
+            <button class="morph__step" type="button" data-step aria-pressed="false">
+              <span class="morph__thumb" style="--tile: var(--hl-pink)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" /><path d="M3 12h9V5M12 12v7" /></svg></span>
+              <span class="morph__label"><small>02</small>Plan 2D</span>
+            </button>
+            <button class="morph__step" type="button" data-step aria-pressed="false">
+              <span class="morph__thumb" style="--tile: var(--hl-green)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></svg></span>
+              <span class="morph__label"><small>03</small>Modèle 3D</span>
+            </button>
+            <button class="morph__step" type="button" data-step aria-pressed="false">
+              <span class="morph__thumb" style="--tile: var(--hl-orange)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" /><path d="M4 9.5h16M4 15h16M11 4v16" /></svg></span>
+              <span class="morph__label"><small>04</small>Quantités</span>
+            </button>
+          </div>
         </div>
 
         <div class="compare">
@@ -312,10 +356,10 @@ Donne-moi tous les fichiers, prêts à héberger.</pre>
 
     <footer class="footer wrap">
       <a class="brand" href="#top">
-        <img class="brand__mark" src="assets/wordmark-small.svg?v=7" width="125" height="34" alt="Reperage" />
+        <img class="brand__mark" src="assets/wordmark-small.svg?v=9" width="125" height="34" alt="Reperage" />
       </a>
     </footer>
 
-    <script src="main.js?v=7" defer></script>
+    <script src="main.js?v=9" defer></script>
   </body>
 </html>

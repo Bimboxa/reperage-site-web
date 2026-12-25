@@ -463,6 +463,14 @@ canvas {
 }
 .stage__title {
   font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stage__meta {
+  flex: none;
+  white-space: nowrap;
 }
 .stage__meta {
   margin-left: auto;
@@ -751,6 +759,110 @@ canvas {
 .prompt-cta__hint {
   font-size: 15px;
   color: var(--muted);
+}
+
+/* paper → 2D → 3D → quantities */
+.morph {
+  margin-bottom: clamp(48px, 7vw, 88px);
+}
+.morph__view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.morph__card {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.morph__card.is-on {
+  opacity: 1;
+  transform: none;
+}
+.sw--hl {
+  background: rgb(var(--c) / 0.75);
+}
+.morph__total {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.card li.morph__total span {
+  color: var(--ink);
+}
+.morph__steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+.morph__step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+.morph__step:hover,
+.morph__step.is-active {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+/* progress of the current step */
+.morph__step::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: rgb(var(--hl-yellow));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.morph__step.is-active::after {
+  transform: scaleX(var(--p, 0));
+}
+.morph__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgb(var(--tile, var(--hl-yellow)) / 0.8);
+}
+.morph__thumb--photo {
+  background: url("assets/plan-surligne-vignette.jpg") center / cover;
+}
+.morph__thumb svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.morph__label small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--soft);
 }
 
 /* compare */
@@ -1047,6 +1159,19 @@ canvas {
   .features,
   .steps {
     grid-template-columns: 1fr;
+  }
+  .morph__steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .morph__step {
+    padding: 8px;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .morph__thumb {
+    width: 44px;
+    height: 36px;
   }
 }
 
