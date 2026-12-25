@@ -289,8 +289,9 @@ canvas {
   font-size: 19px;
   letter-spacing: -0.02em;
 }
-.brand img {
-  border-radius: 7px;
+.brand__mark {
+  /* the wordmark's box includes the accent above the letters */
+  margin-top: -6px;
 }
 .nav__links {
   display: flex;
@@ -419,6 +420,7 @@ canvas {
   font-size: 13.5px;
 }
 .stage__bar img {
+  border: 1px solid var(--line);
   border-radius: 5px;
 }
 .stage__title {
