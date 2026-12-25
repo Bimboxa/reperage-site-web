@@ -2,9 +2,12 @@
 <rect width="24" height="24" rx="5.2" fill="#fffdf5"/>
 <g transform="translate(7.3 4.7) scale(2.3)">
 <g fill="none" opacity=".9"><path d="M1.725 2.998L3.973 6.281" stroke="#ff69aa" stroke-width="0.49"/><path d="M0.022 6.46L0.001 -0.46" stroke="#ffe71a" stroke-width="0.92"/><path d="M-0.46 -0.013L4.46 0.013" stroke="#ffe71a" stroke-width="0.92"/><path d="M4.022 0L3.995 3.245" stroke="#ffe71a" stroke-width="0.49"/><path d="M4.245 3.025L0 2.986" stroke="#ffe71a" stroke-width="0.49"/></g>
-<pattern id="ih" patternUnits="userSpaceOnUse" width="0.3" height="0.3" patternTransform="rotate(45)"><path d="M0 0V0.3" stroke="#17161b" stroke-width="0.075"/></pattern>
-<mask id="ic" maskUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="30"><path d="M0 6.395L0 -0.395M-0.395 0L4.395 0" fill="none" stroke="#fff" stroke-width="0.79"/></mask>
+<g>
+
+<pattern id="ih" patternUnits="userSpaceOnUse" width="0.3" height="0.3" patternTransform="rotate(45)"><path d="M0 0V0.3" stroke="#4a4853" stroke-width="0.07"/></pattern>
+<mask id="ic" maskUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="30"><path d="M-0.395 0L4.395 0M0 6.395L0 -0.395" fill="none" stroke="#fff" stroke-width="0.79"/></mask>
 <rect x="-10" y="-10" width="80" height="30" fill="url(#ih)" mask="url(#ic)"/>
-<mask id="iw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="30"><g fill="none"><path d="M4 0L4 3.31M4.31 3L0 3M1.7 3L4 6.35" stroke="#fff" stroke-width="0.62"/><path d="M4 0L4 3.18M4.18 3L0 3M1.7 3L3.926 6.243" stroke="#000" stroke-width="0.36"/><path d="M0 6.525L0 -0.525M-0.525 0L4.525 0" stroke="#fff" stroke-width="1.05"/><path d="M0 6.395L0 -0.395M-0.395 0L4.395 0" stroke="#000" stroke-width="0.79"/></g></mask>
-<rect x="-10" y="-10" width="80" height="30" fill="#17161b" mask="url(#iw)"/>
+<mask id="iw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="30"><g fill="none"><path d="M1.7 3L4 6.35M4.31 3L0 3M4 0L4 3.31" stroke="#fff" stroke-width="0.62"/><path d="M1.7 3L3.926 6.243M4.18 3L0 3M4 0L4 3.18" stroke="#000" stroke-width="0.36"/><path d="M-0.525 0L4.525 0M0 6.525L0 -0.525" stroke="#fff" stroke-width="1.05"/><path d="M-0.395 0L4.395 0M0 6.395L0 -0.395" stroke="#000" stroke-width="0.79"/></g></mask>
+<g fill="none" mask="url(#iw)"><path d="M1.7 3L4 6.35M4.31 3L0 3M4 0L4 3.31" stroke="#55535f" stroke-width="0.65"/><path d="" stroke="#55535f" stroke-width="1.08"/><path d="" stroke="#2b2a33" stroke-width="0.65"/><path d="M-0.525 0L4.525 0M0 6.525L0 -0.525" stroke="#2b2a33" stroke-width="1.08"/></g>
+</g>
 </g></svg>
