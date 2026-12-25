@@ -48,9 +48,23 @@ function draw(walls, fills, symbols, o) {
   const fillExt = (T) => ({ c: T / 2 - t / 2, j: 0, f: -t / 2, o: 0 });
   const d = (list, ext) => list.map(([s, ox]) => seg(s, ox, ext(o[s[6]]))).join("");
   const kind = (k) => walls.filter(([s]) => s[6] === k);
+  // o.animate: the strokes are laid down one after the other, letter by letter
+  let delay = 0.5, lastOx = null;
   const marks = fills
-    .map(([s, ox, color]) => `<path d="${seg(s, ox, fillExt(o[s[6]]), 0.06)}" stroke="${HL[color]}" stroke-width="${f(o[s[6]] - t)}"/>`)
+    .map(([s, ox, color]) => {
+      let anim = "";
+      if (o.animate) {
+        if (lastOx !== null && ox !== lastOx) delay += 0.1; // lift the pen between letters
+        lastOx = ox;
+        anim = ` class="m" pathLength="1" style="animation-delay:${f(delay)}s"`;
+        delay += 0.11;
+      }
+      return `<path${anim} d="${seg(s, ox, fillExt(o[s[6]]), 0.06)}" stroke="${HL[color]}" stroke-width="${f(o[s[6]] - t)}"/>`;
+    })
     .join("");
+  const style = o.animate
+    ? `<style>.m{stroke-dasharray:1;stroke-dashoffset:1;animation:m .24s cubic-bezier(.3,.6,.3,1) forwards}@keyframes m{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.m{animation:none;stroke-dashoffset:0}}</style>`
+    : "";
   const box = `x="-10" y="-10" width="80" height="30"`;
   // partitions first, concrete on top: a partition butts against the face of a concrete wall
   const layers = ["p", "b"]
@@ -67,7 +81,7 @@ function draw(walls, fills, symbols, o) {
     ? `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${o.fade[0]}" x2="0" y2="${o.fade[1]}"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".3" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
 <mask id="${id}f" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="url(#${id}g)"/></mask>`
     : "";
-  return `<g fill="none" opacity=".9">${marks}</g>
+  return `${style}<g fill="none" opacity=".9">${marks}</g>
 ${fade}<g${o.fade ? ` mask="url(#${id}f)"` : ""}>
 ${symbols}
 <pattern id="${id}h" patternUnits="userSpaceOnUse" width="${hs}" height="${hs}" patternTransform="rotate(45)"><path d="M0 0V${hs}" stroke="${hc}" stroke-width="${hw}"/></pattern>
@@ -118,15 +132,17 @@ VARIANTS["fondu-accent"] = { ...VARIANTS.fondu, accent: true };
 VARIANTS["fondu-miroir"] = { ...VARIANTS.fondu, accent: true, mirror: [3, 4] };
 const flip = (s) => [W - s[0], s[1], W - s[2], s[3], s[4], s[5], s[6]];
 
-function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
+// only: highlight a single letter (the others stay plain walls of the plan)
+// crop: [x, y, size] square window on the plan, drawn as an icon on a rounded background
+function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1, animate = false, only = null, crop = null, left = -2, bg = "#fffdf5" } = {}) {
   seed = 3;
   const v = VARIANTS[variant];
   const total = WORD.length * W + (WORD.length - 1) * GAP;
-  const x0 = -2, x1 = total + 2, top = -4, bot = 9.6, dw = 1.25;
+  const x0 = left, x1 = total + 2, top = -4, bot = 9.6, dw = 1.25;
   const o = {
-    b: 0.8, p: 0.46, t, id: "w", tones: v.tones,
+    b: 0.8, p: 0.46, t, id: crop ? "i" : "w", tones: v.tones, animate,
     hatch: [v.hatch[0] * hatchScale, v.hatch[1] * hatchScale, v.hatch[2]],
-    fade: v.fade && [top, bot],
+    fade: v.fade && (crop ? [crop[1] - 0.6, crop[1] + crop[2] + 0.6] : [top, bot]),
   };
   const at = (i) => i * (W + GAP);
   const walls = [], fills = [];
@@ -135,9 +151,10 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
   const shape = (s, i) => (mirrored(i) ? flip(s) : s);
   const stemX = (i) => at(i) + (mirrored(i) ? W : 0); // where the letter's upright stands
   WORD.forEach(([ch, color], i) => {
+    const lit = only === null || only === i;
     for (const s of L[ch === "É" ? "E" : ch]) {
-      add(shape(s, i), at(i), s[6] === "b" ? "concrete" : "partition");
-      fills.push([shape(s, i), at(i), color]);
+      add(shape(s, i), at(i), !lit ? "plan" : s[6] === "b" ? "concrete" : "partition");
+      if (lit) fills.push([shape(s, i), at(i), color]);
     }
     if (ch === "É" && v.accent) fills.push([shape(ACCENT, i), at(i), color]);
   });
@@ -184,25 +201,22 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
     door(d1, 6, dw, t, c) + door(d2, 6, dw, t, c) +
     stair(at(3) + W + 0.45, 0.4, 1.1, 9, 0.42, t, c) +
     column(at(4) + W + 1, 1.7, 0.5, c) + column(at(5) + W + 1, 1.7, 0.5, c);
+  if (crop) {
+    const [cx, cy, cs] = crop;
+    const frame = `x="${cx}" y="${cy}" width="${cs}" height="${cs}"`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cx} ${cy} ${cs} ${cs}">
+<clipPath id="ik"><rect ${frame} rx="${f(cs * 0.22)}"/></clipPath>
+<g clip-path="url(#ik)"><rect ${frame} fill="${bg}"/>
+${draw(walls, fills, symbols, o)}
+</g></svg>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${top} ${x1 - x0} ${f(bot - top)}" role="img" aria-label="Reperage">
 ${draw(walls, fills, symbols, o)}
 </svg>`;
 }
 
-// square icon: the R alone, one sample of the trace (its leg is the "ramp")
-function icon({ bg = "#fffdf5", radius = 5.2 } = {}) {
-  seed = 11;
-  const o = { b: 1.05, p: 0.62, t: 0.13, id: "i", hatch: [0.3, 0.07, "#4a4853"], tones: { partition: "#55535f", concrete: "#2b2a33" } };
-  const R = L.R.map((s, i) => (i === 4 ? p(1.7, 3, 4, 6.35, "j", "f") : s));
-  const walls = R.map((s) => [s, 0, s[6] === "b" ? "concrete" : "partition", s[6] === "b"]).reverse();
-  // the pink leg goes down first, so the yellow bar covers its upper end
-  const fills = [[R[4], 0, "pink"], ...R.slice(0, 4).map((s) => [s, 0, "yellow"])];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-<rect width="24" height="24" rx="${radius}" fill="${bg}"/>
-<g transform="translate(7.3 4.7) scale(2.3)">
-${draw(walls, fills, "", o)}
-</g></svg>`;
-}
+// square icon: a crop of the same plan around the first R, the only letter highlighted
+const icon = (variant) => wordmark({ variant, only: 0, crop: [-2.5, -1.5, 9], left: -4, t: 0.12, hatchScale: 1.5 });
 
 const out = process.argv[2] || ".";
 if (process.argv[3] === "variants") {
@@ -214,5 +228,6 @@ if (process.argv[3] === "variants") {
   const variant = process.argv[3] || "fondu";
   fs.writeFileSync(`${out}/wordmark.svg`, wordmark({ variant }));
   fs.writeFileSync(`${out}/wordmark-small.svg`, wordmark({ variant, t: 0.14, hatchScale: 1.6 }));
-  fs.writeFileSync(`${out}/logo.svg`, icon());
+  fs.writeFileSync(`${out}/wordmark-anim.svg`, wordmark({ variant, t: 0.14, hatchScale: 1.6, animate: true }));
+  fs.writeFileSync(`${out}/logo.svg`, icon(variant));
 }
