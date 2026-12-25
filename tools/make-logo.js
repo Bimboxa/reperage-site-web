@@ -48,22 +48,27 @@ function draw(walls, fills, symbols, o) {
   const fillExt = (T) => ({ c: T / 2 - t / 2, j: 0, f: -t / 2, o: 0 });
   const d = (list, ext) => list.map(([s, ox]) => seg(s, ox, ext(o[s[6]]))).join("");
   const kind = (k) => walls.filter(([s]) => s[6] === k);
-  // o.animate: the strokes are laid down one after the other, letter by letter
-  let delay = 0.5, lastOx = null;
+  // o.animate: the strokes are laid down one after the other, letter by letter, held,
+  // wiped, and laid down again. Every stroke runs on the same clock (LOOP seconds) with
+  // its own keyframes, so the wipe at the end of the cycle stays in step.
+  const LOOP = 10, STROKE = 0.24;
+  let start = 0.5, lastOx = null, frames = "";
+  const pc = (sec) => f((sec / LOOP) * 100);
   const marks = fills
-    .map(([s, ox, color]) => {
+    .map(([s, ox, color], i) => {
       let anim = "";
       if (o.animate) {
-        if (lastOx !== null && ox !== lastOx) delay += 0.1; // lift the pen between letters
+        if (lastOx !== null && ox !== lastOx) start += 0.1; // lift the pen between letters
         lastOx = ox;
-        anim = ` class="m" pathLength="1" style="animation-delay:${f(delay)}s"`;
-        delay += 0.11;
+        frames += `@keyframes m${i}{0%,${pc(start)}%{stroke-dashoffset:1}${pc(start + STROKE)}%,100%{stroke-dashoffset:0}}`;
+        anim = ` class="m" pathLength="1" style="animation-name:m${i}"`;
+        start += 0.11;
       }
       return `<path${anim} d="${seg(s, ox, fillExt(o[s[6]]), 0.06)}" stroke="${HL[color]}" stroke-width="${f(o[s[6]] - t)}"/>`;
     })
     .join("");
   const style = o.animate
-    ? `<style>.m{stroke-dasharray:1;stroke-dashoffset:1;animation:m .24s cubic-bezier(.3,.6,.3,1) forwards}@keyframes m{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.m{animation:none;stroke-dashoffset:0}}</style>`
+    ? `<style>.m{stroke-dasharray:1;stroke-dashoffset:1;animation:${LOOP}s cubic-bezier(.3,.6,.3,1) infinite}.ms{animation:mw ${LOOP}s linear infinite}${frames}@keyframes mw{0%,88%{opacity:.9}95%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.m,.ms{animation:none}.m{stroke-dashoffset:0}}</style>`
     : "";
   const box = `x="-10" y="-10" width="80" height="30"`;
   // partitions first, concrete on top: a partition butts against the face of a concrete wall
@@ -81,7 +86,7 @@ function draw(walls, fills, symbols, o) {
     ? `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${o.fade[0]}" x2="0" y2="${o.fade[1]}"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".3" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
 <mask id="${id}f" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="url(#${id}g)"/></mask>`
     : "";
-  return `${style}<g fill="none" opacity=".9">${marks}</g>
+  return `${style}<g${o.animate ? ' class="ms"' : ""} fill="none" opacity=".9">${marks}</g>
 ${fade}<g${o.fade ? ` mask="url(#${id}f)"` : ""}>
 ${symbols}
 <pattern id="${id}h" patternUnits="userSpaceOnUse" width="${hs}" height="${hs}" patternTransform="rotate(45)"><path d="M0 0V${hs}" stroke="${hc}" stroke-width="${hw}"/></pattern>
