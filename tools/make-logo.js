@@ -113,6 +113,9 @@ const VARIANTS = {
     symbol: "#a09ea9", hatch: [0.24, 0.045, "#a9a7b2"], hatched: (tone) => tone === "far", fade: true,
   },
 };
+// 4. the same, with the second E and R mirrored: REPER is a palindrome, and now looks like one
+VARIANTS["fondu-miroir"] = { ...VARIANTS.fondu, mirror: [3, 4] };
+const flip = (s) => [W - s[0], s[1], W - s[2], s[3], s[4], s[5], s[6]];
 
 function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
   seed = 3;
@@ -127,12 +130,15 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
   const at = (i) => i * (W + GAP);
   const walls = [], fills = [];
   const add = (s, ox, tone, isLong = false) => walls.push([s, ox, tone, s[6] === "b" && v.hatched(tone, isLong)]);
+  const mirrored = (i) => (v.mirror || []).includes(i);
+  const shape = (s, i) => (mirrored(i) ? flip(s) : s);
+  const stemX = (i) => at(i) + (mirrored(i) ? W : 0); // where the letter's upright stands
   WORD.forEach(([ch, color], i) => {
     for (const s of L[ch === "É" ? "E" : ch]) {
-      add(s, at(i), s[6] === "b" ? "concrete" : "partition");
-      fills.push([s, at(i), color]);
+      add(shape(s, i), at(i), s[6] === "b" ? "concrete" : "partition");
+      fills.push([shape(s, i), at(i), color]);
     }
-    if (ch === "É") fills.push([ACCENT, at(i), color]);
+    if (ch === "É") fills.push([shape(ACCENT, i), at(i), color]);
   });
   // The rest of the plan. The two long walls carry on past the word, and walls keep
   // going into the rooms above and below: the drawing is a crop of a larger building.
@@ -140,7 +146,8 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
   const diag = (xa, ya, xb, yb, yEnd) => xa + ((xb - xa) * (yEnd - ya)) / (yb - ya); // x where the line reaches yEnd
   const up = (kind, x) => kind(x, 0, x, top, "j", "o");
   const down = (kind, x) => kind(x, 6, x, bot, "j", "o");
-  const [ax1, ay1, ax2, ay2] = [at(3) + ACCENT[0], ACCENT[1], at(3) + ACCENT[2], ACCENT[3]];
+  const acc = shape(ACCENT, 3);
+  const [ax1, ay1, ax2, ay2] = [at(3) + acc[0], acc[1], at(3) + acc[2], acc[3]];
   const yUp = -2.9, yDown = 8.3; // cross partitions in the rooms above and below
   const legEnd = 6 + ((at(1) - at(0) - 4) * 3) / 2.3; // where the first R's leg, carried on, meets the next wall
   for (const s of [b(x0, 0, x1, 0, "o", "o"), b(x0, 6, d1, 6, "o", "c"), b(d1 + dw, 6, d2, 6), b(d2 + dw, 6, x1, 6, "c", "o")])
@@ -154,15 +161,15 @@ function wordmark({ variant = "porteurs", t = 0.085, hatchScale = 1 } = {}) {
   ];
   const far = [
     // above
-    up(b, at(0)), up(p, at(1) + 2), up(b, at(2)), up(b, at(4)), up(p, at(5) + 2), up(p, at(6) + 2), up(b, at(7)),
-    p(at(2), yUp, at(4), yUp, "j", "j"),
+    up(b, at(0)), up(p, at(1) + 2), up(b, at(2)), up(b, stemX(4)), up(p, at(5) + 2), up(p, at(6) + 2), up(b, at(7)),
+    p(at(2), yUp, stemX(4), yUp, "j", "j"),
     p(diag(ax1, ay1, ax2, ay2, 0), 0, diag(ax1, ay1, ax2, ay2, yUp), yUp, "j", "j"),
     p(at(7), -1.6, x1, -1.6, "j", "o"),
     // below: stems and the slanted walls carry on
-    down(b, at(1)), down(b, at(3)), down(b, at(6)), down(p, at(7) + 2), down(p, at(2) + 4),
+    down(b, at(1)), down(b, stemX(3)), down(b, at(6)), down(p, at(7) + 2), down(p, at(2) + 4),
     p(at(0) + 4, 6, at(1), legEnd, "j", "j"),
     p(x0, 7.8, at(1), 7.8, "o", "j"),
-    p(at(3), yDown, at(6), yDown, "j", "j"),
+    p(stemX(3), yDown, at(6), yDown, "j", "j"),
     b(at(5), 6, at(5) + diag(2, 0, 0, 6, yDown), yDown, "j", "j"),
     b(at(5) + 4, 6, at(5) + diag(2, 0, 4, 6, yDown), yDown, "j", "j"),
   ];
@@ -203,7 +210,7 @@ if (process.argv[3] === "variants") {
     fs.writeFileSync(`${out}/wordmark-${variant}-small.svg`, wordmark({ variant, t: 0.14, hatchScale: 1.6 }));
   }
 } else {
-  const variant = process.argv[3] || "porteurs";
+  const variant = process.argv[3] || "fondu";
   fs.writeFileSync(`${out}/wordmark.svg`, wordmark({ variant }));
   fs.writeFileSync(`${out}/wordmark-small.svg`, wordmark({ variant, t: 0.14, hatchScale: 1.6 }));
   fs.writeFileSync(`${out}/logo.svg`, icon());
