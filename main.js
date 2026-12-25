@@ -142,7 +142,7 @@ function planMarkup({ animated = false, mono = false, theme: T = PAPER } = {}) {
   }
 
   return `
-    <g font-family="'DM Sans', sans-serif">
+    <g font-family="'IBM Plex Sans', sans-serif">
       <g fill="${T.grey}" font-size="12">${rooms}</g>
       ${annotations ? annotations.replace(/^/, "") : ""}
       <g fill="none" stroke="${wallColor}" stroke-width="1" opacity=".55">${doors}</g>
@@ -158,7 +158,7 @@ function planDressing(T = PAPER) {
   const tick = (x, y, v) =>
     v ? `<path d="M${x - 5} ${y}h10"/>` : `<path d="M${x} ${y - 5}v10"/>`;
   return `
-    <g font-family="'DM Sans', sans-serif" font-size="11.5" fill="${GREY}" stroke="none">
+    <g font-family="'IBM Plex Sans', sans-serif" font-size="11.5" fill="${GREY}" stroke="none">
       <g stroke="${GREY}" stroke-width="1" fill="none">
         <path d="M0 -30H${W}"/>${tick(0, -30)}${tick(W, -30)}
         <path d="M-30 0V${H}"/>${tick(-30, 0, true)}${tick(-30, H, true)}
@@ -207,7 +207,7 @@ function sheetSvg() {
 
   // title block: 420 x 168 at (744, 648)
   const tb = `
-    <g transform="translate(744 648)" font-family="'DM Sans', sans-serif">
+    <g transform="translate(744 648)" font-family="'IBM Plex Sans', sans-serif">
       <rect width="420" height="168" fill="#fff" stroke="${INK}" stroke-width="1.5"/>
       <path d="M0 56H420M0 118H420M118 0V56M84 118V168M178 118V168M252 118V168M326 118V168" stroke="${INK}" stroke-width="1"/>
       <rect x="14" y="13" width="90" height="30" rx="3" fill="none" stroke="${GREY}" stroke-dasharray="3 3"/>
@@ -225,13 +225,13 @@ function sheetSvg() {
   return `<svg viewBox="0 0 1188 840" role="img" aria-label="Planche A3 avec plan de repérage, légende et cartouche">
     <rect x="24" y="24" width="1140" height="792" fill="none" stroke="${INK}" stroke-width="1.5"/>
     <g transform="translate(96 104)">${planDressing()}${planMarkup()}</g>
-    <g transform="translate(884 96)" font-family="'DM Sans', sans-serif">
+    <g transform="translate(884 96)" font-family="'IBM Plex Sans', sans-serif">
       <text font-size="10" letter-spacing="1.2" fill="${GREY}" y="10">LÉGENDE</text>
       <path d="M0 22H250" stroke="${INK}"/>
       ${legendRows}
     </g>
     <g transform="translate(1104 600)" fill="none" stroke="${INK}" stroke-width="1.2">
-      <circle r="18"/><path d="M0 -26V26M-6 -14 0 -26 6 -14" /><text y="-32" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="11" fill="${INK}" stroke="none">N</text>
+      <circle r="18"/><path d="M0 -26V26M-6 -14 0 -26 6 -14" /><text y="-32" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="${INK}" stroke="none">N</text>
     </g>
     ${tb}
   </svg>`;
